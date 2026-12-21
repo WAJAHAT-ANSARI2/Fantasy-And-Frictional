@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fictional and Fantasy</title>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Lora&family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0305;--red:#ff2a4d;--ink:#fff1ee}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Lora,'Noto Nastaliq Urdu',serif}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#world{position:fixed;inset:0;perspective:800px;touch-action:none;cursor:grab;user-select:none}
+.card{position:absolute;left:50%;top:50%;width:min(84vw,520px);height:min(56vh,440px);margin:calc(min(56vh,440px)/-2 + 30px) 0 0 calc(min(84vw,520px)/-2);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:28px;text-align:center;padding:28px;border:1px solid #ff2a4d99;border-radius:6px 60px;background:linear-gradient(150deg,#2a0711ee,#0a0305dd);box-shadow:0 0 60px #ff2a4d55,inset 0 0 40px #ff2a4d22;will-change:transform,opacity}
+h2{font:700 clamp(2rem,8vw,3.6rem)/1.5 Kalam,'Noto Nastaliq Urdu',cursive;text-shadow:0 0 24px var(--red);min-height:1.5em}
+.typing::after{content:'';display:inline-block;width:3px;height:.9em;margin-left:5px;background:var(--red)}
+button{font:700 1.05rem Kalam,cursive;border:1px solid var(--red);border-radius:4px 18px;padding:11px 28px;background:var(--red);color:var(--bg);cursor:pointer}
+button:hover,button:focus-visible{box-shadow:0 0 30px var(--red);outline:2px solid var(--ink)}
+nav{position:fixed;top:0;left:0;right:0;z-index:1500;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 16px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:#0a0305cc;border-bottom:1px solid #ff2a4d66;backdrop-filter:blur(8px)}
+nav a{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font:700 1.15rem Kalam,cursive}
+nav b{color:var(--red)}
+#prog{position:fixed;top:0;left:0;height:4px;width:0;z-index:3;background:var(--red);box-shadow:0 0 10px var(--red)}
+#next{display:block;margin:40px auto 0}
+.cover{width:100%;flex:1;min-height:0;object-fit:cover;border-radius:4px 40px}
+.card:has(.cover){height:min(64vh,520px);margin-top:calc(min(64vh,520px)/-2 + 30px);gap:12px;padding:18px}
+.card:has(.cover) h2{font-size:clamp(1.5rem,6vw,2.4rem)}
+#rcover{display:block;width:100%;max-height:45vh;object-fit:cover;border-radius:6px 40px;margin-bottom:24px}
+#rcover[hidden]{display:none}
+#hint{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));width:100%;text-align:center;pointer-events:none;opacity:.75}
+#reader{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:2000;padding:90px 22px 100px;clip-path:circle(0 at 50% 50%);visibility:hidden;transition:clip-path .8s,visibility 0s .8s}
+#reader.open{clip-path:circle(150% at 50% 50%);visibility:visible;transition:clip-path .8s}
+article{max-width:65ch;margin:auto}
+article h3{font:700 2.2rem/1.6 Kalam,'Noto Nastaliq Urdu',cursive;color:var(--red);margin-bottom:24px}
+#text{white-space:pre-wrap;font-size:1.2rem;line-height:2}
+.bar{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;background:var(--bg)}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<nav>
+  <a id="home" href="#" aria-label="Home">
+    <svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2 44 13v22L24 46 4 35V13z" fill="#2a0711" stroke="#ff2a4d" stroke-width="2"/><text x="24" y="29" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="14" fill="#fff1ee">FAF</text></svg>
+    <span>Fictional and Fantasy</span>
+  </a>
+  <p>Writer: <b>Saniya Saqib</b></p>
+</nav>
+<main id="world"></main>
+<p id="hint">Drag up and the stories will come to you</p>
+<div id="reader" role="dialog" aria-modal="true">
+  <div id="prog"></div><div class="bar"><button id="back">Back</button><button id="full">Show full story</button></div>
+  <article><img id="rcover" alt="" hidden><h3 id="rtitle" dir="auto"></h3><div id="text" dir="auto"></div><button id="next">Next story</button></article>
+</div>
+
+<script>
+/* ========= EDIT YOUR CONTENT HERE ========= */
+const SITE_NAME = "Fictional and Fantasy";
+
+// To add a story, copy one { } block. Write the story between the ` ` marks.
+const STORIES = [
+{ title: "The First Rain", cover: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20400%20260%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2314305a%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233b1a3f%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22400%22%20height%3D%22260%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M0%200l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M53%2037l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M106%2074l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M159%20111l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M212%20148l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M265%20185l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M318%2032l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M371%2069l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M24%20106l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M77%20143l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M130%20180l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M183%2027l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M236%2064l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M289%20101l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M342%20138l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M395%20175l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M48%2022l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M101%2059l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M154%2096l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M207%20133l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M260%20170l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M313%2017l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M366%2054l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M19%2091l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M72%20128l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M125%20165l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M178%2012l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M231%2049l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M284%2086l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M337%20123l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M390%20160l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M43%207l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M96%2044l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M149%2081l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M202%20118l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M255%20155l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M308%202l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M361%2039l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M14%2076l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M67%20113l-7%2022%22%20stroke%3D%22%23bfe3ff%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22150%22%20r%3D%2214%22%20fill%3D%22%230a0305%22/%3E%3Cpath%20d%3D%22M152%20148q48-55%2096%200z%22%20fill%3D%22%23ff2a4d%22/%3E%3Cpath%20d%3D%22M200%20148v75M185%20222l15-55%2015%2055%22%20stroke%3D%22%230a0305%22%20stroke-width%3D%229%22%20fill%3D%22none%22/%3E%3C/svg%3E", text: `
+The sky was strangely quiet that evening.
+
+I was standing on the rooftop when the first drop touched my hand. The smell of wet earth rose up and brought every childhood memory with it.
+
+(Write your full story here.)` },
+{ title: "The Secret Diary", cover: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20400%20260%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%232a0711%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230a0305%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22400%22%20height%3D%22260%22%20fill%3D%22url%28%23g%29%22/%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22130%22%20r%3D%22110%22%20fill%3D%22%23ffb547%22%20opacity%3D%22.18%22/%3E%3Crect%20x%3D%22130%22%20y%3D%2250%22%20width%3D%22140%22%20height%3D%22170%22%20rx%3D%228%22%20fill%3D%22%236b1226%22/%3E%3Cpath%20d%3D%22M150%2050v170%22%20stroke%3D%22%23ffb547%22%20stroke-width%3D%224%22/%3E%3Ccircle%20cx%3D%22215%22%20cy%3D%22125%22%20r%3D%2216%22%20fill%3D%22%23ffb547%22/%3E%3Cpath%20d%3D%22M215%20130l-10%2034h20z%22%20fill%3D%22%23ffb547%22/%3E%3C/svg%3E", text: `
+On the lowest shelf of the cupboard lay a diary that no one had opened in years.
+
+(Write your full story here.)` },
+{ title: "The Last Train", cover: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20400%20260%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%231b1b4b%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%236b2c52%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22400%22%20height%3D%22260%22%20fill%3D%22url%28%23g%29%22/%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23fff1ee%22/%3E%3Cpath%20d%3D%22M0%20210h400M0%20230h400%22%20stroke%3D%22%23ff2a4d%22%20stroke-width%3D%223%22/%3E%3Crect%20x%3D%2260%22%20y%3D%22120%22%20width%3D%22250%22%20height%3D%2285%22%20rx%3D%2220%22%20fill%3D%22%230a0305%22/%3E%3Crect%20x%3D%2280%22%20y%3D%22138%22%20width%3D%2236%22%20height%3D%2230%22%20rx%3D%224%22%20fill%3D%22%23ffd27a%22/%3E%3Crect%20x%3D%22135%22%20y%3D%22138%22%20width%3D%2236%22%20height%3D%2230%22%20rx%3D%224%22%20fill%3D%22%23ffd27a%22/%3E%3Crect%20x%3D%22190%22%20y%3D%22138%22%20width%3D%2236%22%20height%3D%2230%22%20rx%3D%224%22%20fill%3D%22%23ffd27a%22/%3E%3Crect%20x%3D%22245%22%20y%3D%22138%22%20width%3D%2236%22%20height%3D%2230%22%20rx%3D%224%22%20fill%3D%22%23ffd27a%22/%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%22208%22%20r%3D%2212%22%20fill%3D%22%23444%22/%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22208%22%20r%3D%2212%22%20fill%3D%22%23444%22/%3E%3Ccircle%20cx%3D%22220%22%20cy%3D%22208%22%20r%3D%2212%22%20fill%3D%22%23444%22/%3E%3Ccircle%20cx%3D%22275%22%20cy%3D%22208%22%20r%3D%2212%22%20fill%3D%22%23444%22/%3E%3C/svg%3E", text: `
+Only two people were left at the station: me, and an old man who kept looking at his watch.
+
+(Write your full story here.)` }
+];
+/* =============================================== */
+
+const $ = s => document.querySelector(s);
+const reader = $('#reader'), text = $('#text');
+document.title = SITE_NAME;
+
+// Likhne wala animation
+function type(el, str, speed, onStep){
+  clearInterval(el.timer);
+  const chars = Array.from(str); let i = 0;
+  el.textContent = ''; el.classList.add('typing');
+  el.timer = setInterval(() => {
+    el.textContent += chars[i++] || '';
+    onStep && onStep();
+    if(i >= chars.length){ clearInterval(el.timer); el.classList.remove('typing'); }
+  }, speed);
+}
+
+// Kahani kholna
+let current, follow;
+function open(s){
+  current = s; follow = true;
+  $('#rtitle').textContent = s.title;
+  const rc=$('#rcover'); rc.hidden=!s.cover; rc.onerror=()=>rc.hidden=true; if(s.cover) rc.src=s.cover;
+  reader.scrollTop = 0; reader.classList.add('open');
+  type(text, s.text.trim(), 25, () => {
+    if(follow && text.offsetHeight > innerHeight * .6) reader.scrollTop = reader.scrollHeight;
+  });
+}
+['wheel','touchstart','pointerdown'].forEach(n => reader.addEventListener(n, () => follow = false, {passive:true}));
+function close(){ clearInterval(text.timer); reader.classList.remove('open'); }
+$('#back').onclick = close;
+addEventListener('keydown', e => e.key === 'Escape' && close());
+$('#full').onclick = () => {
+  clearInterval(text.timer); text.classList.remove('typing');
+  text.textContent = current.text.trim();
+};
+
+// 3D safar
+const world=$('#world'), GAP=1100;
+const items=[{title:SITE_NAME},...STORIES];
+const cards=items.map((s,i)=>{
+  const d=document.createElement('div'); d.className='card';
+  const t=document.createElement('h2'); t.dir='auto';
+  const b=document.createElement('button'); b.textContent=i?'Read story':'Start the journey';
+  b.onclick=()=>i?open(s):goal=1;
+  d.onclick=e=>{ if(!moved && e.target!==b && i) open(s); };
+  d.append(t,b);
+  if(s.cover){ const im=new Image(); im.className='cover'; im.alt=''; im.draggable=false; im.onerror=()=>im.remove(); im.src=s.cover; d.prepend(im); }
+  world.append(d); return {d,t,s};
+});
+let pos=0, goal=0, active=-1, last=null, moved=false, dist=0;
+const clamp=v=>Math.max(0,Math.min(items.length-1,v));
+world.addEventListener('wheel',e=>{goal=clamp(goal+e.deltaY/600);clearTimeout(world.w);world.w=setTimeout(()=>goal=Math.round(goal),180)},{passive:true});
+world.onpointerdown=e=>{last=e.clientY;dist=0;moved=false};
+addEventListener('pointermove',e=>{
+  if(last===null)return;
+  const d=last-e.clientY; last=e.clientY; dist+=d;
+  if(Math.abs(dist)>8)moved=true;
+  goal=clamp(goal+d/300);
+});
+function up(){ if(last===null)return; last=null;
+  if(moved) goal=clamp(Math.abs(dist)>40?(dist>0?Math.ceil(goal):Math.floor(goal)):Math.round(goal)); }
+addEventListener('pointerup',up); addEventListener('pointercancel',up);
+addEventListener('keydown',e=>{
+  if(reader.classList.contains('open'))return;
+  if(e.key==='ArrowUp'||e.key==='ArrowDown') goal=clamp(Math.round(goal)+(e.key==='ArrowDown'?1:-1));
+});
+
+// Laal roshni ki lakeerein (warp)
+const c=$('#sky'), x=c.getContext('2d');
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const dots=Array.from({length:220},()=>({a:Math.random()*7,r:Math.random()}));
+function size(){c.width=innerWidth;c.height=innerHeight} size(); addEventListener('resize',size);
+function frame(){
+  const old=pos; pos+=(goal-pos)*(still?1:.08); if(Math.abs(goal-pos)<.002)pos=goal;
+  const v=still?0:pos-old, R=Math.hypot(c.width,c.height)/2;
+  x.fillStyle='rgba(10,3,5,.35)'; x.fillRect(0,0,c.width,c.height);
+  dots.forEach(p=>{
+    const r0=p.r; p.r+=still?0:.0008+v*.8*p.r;
+    if(p.r>1)p.r=.03; if(p.r<.02)p.r=1;
+    const X=c.width/2,Y=c.height/2,C=Math.cos(p.a),S=Math.sin(p.a);
+    x.strokeStyle=`rgba(255,${60+p.r*120},100,${p.r})`; x.lineWidth=p.r*2.5;
+    x.beginPath(); x.moveTo(X+C*r0*R,Y+S*r0*R); x.lineTo(X+C*p.r*R+1,Y+S*p.r*R+1); x.stroke();
+  });
+  cards.forEach((k,i)=>{
+    const z=(pos-i)*GAP, o=z>0?1-z/450:1+z/(GAP*2.2);
+    k.d.style.transform=`translateZ(${z}px) rotateY(${(i-pos)*(i%2?28:-28)}deg) rotateZ(${(i-pos)*5}deg)`;
+    k.d.style.opacity=Math.max(0,o); k.d.style.zIndex=1000-i;
+    k.d.style.visibility=o>0?'visible':'hidden';
+    k.d.style.pointerEvents=Math.abs(pos-i)<.5?'auto':'none';
+  });
+  const n=Math.round(pos);
+  if(n!==active && Math.abs(pos-n)<.25){ active=n; type(cards[n].t,cards[n].s.title,80); }
+  requestAnimationFrame(frame);
+}
+reader.addEventListener('scroll',()=>{const m=reader.scrollHeight-reader.clientHeight;$('#prog').style.width=(m>0?reader.scrollTop/m*100:0)+'%'});
+$('#next').onclick=()=>{const i=(STORIES.indexOf(current)+1)%STORIES.length;goal=i+1;$('#prog').style.width='0';open(STORIES[i])};
+frame();
+$('#home').onclick=e=>{e.preventDefault();goal=0};
+</script>
+</body>
+</html>
