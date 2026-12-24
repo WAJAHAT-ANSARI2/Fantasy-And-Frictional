@@ -1,0 +1,23 @@
+/* Noor, the little storyteller who welcomes you */
+.char{display:flex;align-items:flex-end;gap:8px;width:100%;max-width:400px}
+.char svg{width:clamp(76px,min(26vw,16dvh),124px);height:auto;flex:none;cursor:pointer;overflow:visible;filter:drop-shadow(0 0 14px #ff2a4d66)}
+.bubble{position:relative;flex:1;min-height:4.3em;display:flex;align-items:center;padding:8px 13px;background:var(--ink);color:#2a0711;border-radius:16px 16px 16px 4px;font:400 .92rem/1.35 Kalam,'Noto Nastaliq Urdu',cursive;text-align:left;box-shadow:0 0 22px #ff2a4d77}
+.bubble::before{content:'';position:absolute;left:-8px;bottom:12px;border:8px solid transparent;border-left:0;border-right-color:var(--ink)}
+.char.pop svg{animation:charPop .8s cubic-bezier(.2,1.6,.4,1) both}
+.char.pop .bubble{animation:charPop .6s .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes charPop{from{opacity:0;transform:scale(.3) translateY(30px)}to{opacity:1;transform:none}}
+.bob{animation:charBob 3.2s ease-in-out infinite}
+@keyframes charBob{50%{translate:0 -5px}}
+.wave{transform-origin:90px 106px}
+.char.hi .wave{animation:wave .55s ease-in-out 8 alternate}
+@keyframes wave{from{transform:rotate(-8deg)}to{transform:rotate(24deg)}}
+.eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.spark{transform-box:fill-box;transform-origin:center;animation:twinkle 2s ease-in-out infinite}
+.s2{animation-delay:.7s}.s3{animation-delay:1.3s}
+@keyframes twinkle{50%{transform:scale(.3);opacity:.4}}
+.glow{animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{50%{opacity:.45}}
+@media(max-width:380px){.bubble{font-size:.85rem;padding:6px 10px}}
+@media(max-height:520px){.char svg{width:64px}.bubble{min-height:3.4em;font-size:.8rem}}
+@media(prefers-reduced-motion:reduce){.bob,.wave,.eyes,.spark,.glow,.char.pop svg,.char.pop .bubble,.char.hi .wave{animation:none!important}}

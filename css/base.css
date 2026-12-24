@@ -1,0 +1,13 @@
+/* Shared look: colours, reset, buttons, typing cursor */
+:root{--nav:64px;--bg:#0a0305;--red:#ff2a4d;--ink:#fff1ee;--soft:#ffc2cb}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Lora,'Noto Nastaliq Urdu',serif}
+body{height:100dvh}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+h2{font:700 clamp(1.9rem,8vw,3.6rem)/1.5 Kalam,'Noto Nastaliq Urdu',cursive;text-shadow:0 0 24px var(--red);min-height:1.5em}
+button{font:700 1.05rem Kalam,cursive;border:1px solid var(--red);border-radius:4px 18px;padding:11px 28px;background:var(--red);color:var(--bg);cursor:pointer;touch-action:manipulation}
+button:hover,button:focus-visible{box-shadow:0 0 30px var(--red);outline:2px solid var(--ink)}
+.typing::after{content:'';display:inline-block;width:3px;height:.9em;margin-left:5px;background:var(--red)}
+#hint{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));width:100%;padding:0 16px;text-align:center;pointer-events:none;opacity:.75;font-size:.95rem}
+@media(max-width:420px){:root{--nav:58px}}
+@media(max-height:520px){:root{--nav:48px}#hint{display:none}}

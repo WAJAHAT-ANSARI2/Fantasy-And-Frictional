@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0305">
+<title>Fictional and Fantasy</title>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Lora&family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet">
+
+<!-- Styles: base first, then one file per component / page -->
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="components/navbar/navbar.css">
+<link rel="stylesheet" href="components/search/search.css">
+<link rel="stylesheet" href="components/story-card/story-card.css">
+<link rel="stylesheet" href="components/character/character.css">
+<link rel="stylesheet" href="components/reader/reader.css">
+<link rel="stylesheet" href="pages/home/home.css">
+<link rel="stylesheet" href="pages/about/about.css">
+</head>
+<body>
+<canvas id="sky"></canvas>
+
+<nav>
+  <a class="brand" id="home" href="#" aria-label="Home">
+    <svg width="40" height="40" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2 44 13v22L24 46 4 35V13z" fill="#2a0711" stroke="#ff2a4d" stroke-width="2"/><text x="24" y="29" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="14" fill="#fff1ee">FAF</text></svg>
+    <div><span id="brandName"></span><small id="brandBy"></small></div>
+  </a>
+  <div class="links"><a href="#" id="navHome" class="on">Home</a><a href="#" id="navAbout">About</a></div>
+</nav>
+
+<div id="tools">
+  <label class="sbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff2a4d" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="search" type="search" placeholder="Search stories by title or tag" autocomplete="off" aria-label="Search stories"></label>
+  <div id="chips"></div>
+</div>
+
+<section id="about" aria-label="About the writer"></section>
+<main id="world"></main>
+<p id="hint">Drag up and the stories will come to you</p>
+
+<div id="reader" role="dialog" aria-modal="true">
+  <div id="prog"></div>
+  <div class="bar"><button id="back">Back</button><button id="full">Show full story</button></div>
+  <article>
+    <img id="rcover" alt="" hidden>
+    <h3 id="rtitle" dir="auto"></h3>
+    <div id="text" dir="auto"></div>
+    <button id="next">Next story</button>
+  </article>
+</div>
+
+<!-- Scripts: order matters (data → helpers → components → pages → app) -->
+<script src="data/data.js"></script>
+<script src="js/utils.js"></script>
+<script src="components/background/sky.js"></script>
+<script src="components/navbar/navbar.js"></script>
+<script src="components/search/search.js"></script>
+<script src="components/character/character.js"></script>
+<script src="components/story-card/story-card.js"></script>
+<script src="components/reader/reader.js"></script>
+<script src="pages/home/home.js"></script>
+<script src="pages/about/about.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

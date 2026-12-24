@@ -1,0 +1,19 @@
+#reader{position:fixed;inset:0;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;z-index:2000;padding:calc(84px + env(safe-area-inset-top)) 22px calc(90px + env(safe-area-inset-bottom));clip-path:circle(0 at 50% 50%);visibility:hidden;transition:clip-path .8s,visibility 0s .8s}
+#reader.open{clip-path:circle(150% at 50% 50%);visibility:visible;transition:clip-path .8s}
+article{max-width:65ch;margin:auto}
+article h3{font:700 2.2rem/1.6 Kalam,'Noto Nastaliq Urdu',cursive;color:var(--red);margin-bottom:24px}
+#text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1.2rem;line-height:2}
+#next{display:block;margin:40px auto 0}
+#rcover{display:block;width:100%;max-height:45dvh;object-fit:cover;border-radius:6px 40px;margin-bottom:24px}
+#rcover[hidden]{display:none}
+.bar{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:var(--bg)}
+.bar button{font-size:.95rem;padding:8px 18px}
+#prog{position:fixed;top:0;left:0;height:4px;width:0;z-index:3;background:var(--red);box-shadow:0 0 10px var(--red)}
+@media(max-width:600px){
+  #reader{padding-left:18px;padding-right:18px}
+  article h3{font-size:1.7rem;margin-bottom:16px}
+  #text{font-size:1.08rem;line-height:1.9}
+  #rcover{max-height:32dvh;margin-bottom:18px}
+  .bar{padding-left:12px;padding-right:12px}
+  .bar button{padding:7px 14px;font-size:.9rem}
+}
